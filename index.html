@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There’s an App for That!</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff1fc;color:#192044;font:17px/1.45 system-ui,sans-serif}
+main{width:min(100% - 24px,510px);margin:clamp(12px,5vh,54px) auto}
+header,.line,.option{display:flex;align-items:center;gap:12px}
+header,.line{justify-content:space-between}
+header{font-size:13px;letter-spacing:1.5px;font-weight:800;color:#5144bb;margin:0 4px 14px}
+.track{display:flex;gap:5px}
+i{width:23px;height:7px;border-radius:9px;background:#d2d5ed}
+.on{background:#5842cd}
+section{border-radius:24px;background:white;padding:clamp(16px,5vw,26px);box-shadow:0 9px 30px #2523610d}
+h1,h2,p{margin:0 0 16px}
+h1{font-size:clamp(23px,6.4vw,30px);letter-spacing:-.8px;line-height:1.18}
+h2{font-size:18px}
+.prompt{font-weight:550}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:none;font-weight:700;border-radius:15px}
+button:focus-visible,input:focus-visible{outline:3px solid #d57902;outline-offset:2px}
+.option,.next,.more{width:100%;margin-top:10px;min-height:50px}
+.option{padding:10px 13px;background:white;border:2px solid #e3e5f4;text-align:left}
+.option:after{content:'›';margin-left:auto;font-size:23px;color:#767f9f}
+.icon{display:grid;place-items:center;font-size:26px;width:46px;height:46px;border-radius:13px;background:#fff0cb}
+.option:nth-child(2) .icon{background:#e9e5ff}
+.option:nth-child(3) .icon{background:#d8f7f1}
+.next{background:#5440c6;color:white}
+.more{color:#4531ae;background:#e4e1fc}
+.tip,.ok{margin:14px 0 0;padding:12px;border-radius:13px;background:#fff2d5;color:#774000;font-size:16px}
+.ok,.option.ok,mark{background:#ccf6e4;color:#07543f;border-color:#75ceb1}
+.story{line-height:1.85;margin:0}
+.sentence{display:inline;padding:3px 0;background:transparent;border-radius:4px;font:inherit;text-align:left;cursor:pointer;border-bottom:1px dotted #7465d4}
+@media(hover:hover){.sentence:hover,.option:enabled:hover{background:#eeebff}}
+mark{font-weight:600}
+.results{margin:9px auto;font-size:14px;line-height:1.3}
+.results section{padding:15px 17px;border-radius:18px}
+.results h1{font-size:clamp(19px,5.4vw,24px);margin:0}
+strong{font-size:36px;color:#5039c1;white-space:nowrap}
+label{display:block;font-weight:650;font-size:13px;margin:6px 0}
+input{display:block;width:100%;padding:6px 9px;border:1px solid #acb2cf;border-radius:8px;font-size:16px;margin-top:3px}
+.row{padding:7px 0;border-top:1px solid #e1e4f0;overflow-wrap:anywhere}
+.row:last-child{padding-bottom:0}
+.row b{color:#4937a4}
+.row span{font-weight:800;color:#006348}
+.row .zero{color:#974004}
+footer{text-align:center;margin:9px 6px 0}
+@media(max-height:680px){.results .row{padding:5px 0}.results section{padding:11px 14px}.results{font-size:13px}}
+</style>
+<main></main>
+<script>
+const rounds=[
+["Class starts in 15 minutes. You know the way, but you need a ride. Which app do you open?",["Maps","Taxi","Wallet"],1,"Your driver is 2 minutes away.","Find a driver who can pick you up.","Taxi lets you book a ride."],
+["Your group chat is full of messages. You want everyone to vote for a meeting time. Which app do you open?",["Group chat","Notes","Calendar poll"],2,"Everyone picked Tuesday at 2 p.m.!","Look for a way to vote on time slots.","A calendar poll lets everyone vote on a time."],
+["A stock was ฿50 yesterday. You want to check today’s price. Which app do you open?",["Stock tracker","Calculator","Wallet"],0,"It’s ฿55 today. That’s up ฿5!","Find an app that shows live stock prices.","A stock tracker shows today’s price."]];
+const reviews=[
+["Taxi","A Handy App","Look for what the app does besides booking a ride and showing the wait.",[
+["This handy app lets you book a taxi and reduce your waiting time."],
+["It uses the GPS on your phone to find the nearest driver.","GPS finds the nearest driver."],
+["You can even see all the taxis within a mile of you.","You can see nearby taxis."],
+["The system sends you a text with an accurate waiting time."],
+["Once your taxi arrives, you receive another text to check the driver’s identity, so it’s all very safe and secure.","You can check who your driver is."],
+["And the really nice part is that you don’t need to hand over any local currency to the driver because your credit card is automatically charged.","The app charges your card automatically."]]],
+["Calendar poll","Simple and User-Friendly","What helps you remember the meeting after you pick a time?",[
+["Many people say meetings are the worst part of their job, but, for me, arranging the meetings is worse!"],
+["Emailing everyone, waiting for their replies and then working out when everyone is available can take longer than the meeting itself."],
+["For an efficient way to organize a meeting, this simple, user-friendly app makes it easier for you to schedule a meeting by offering everyone a choice of time slots."],
+["You tick the time slots that are possible and the app decides which time slot suits the majority."],
+["Automatic reminders mean there’s no excuse for being late.","The app reminds you about meetings."]]],
+["Stock tracker","Highly Recommended","Find something the app does, not the writer’s opinion.",[
+["This app allows you to keep track of all your investments in one place.","You can track all your investments in one place."],
+["Up-to-date newsfeeds allow you to log into any stock market in the world and follow the daily ups and downs, and high-quality infographics illustrate the latest trends.","Charts show the latest stock trends."],
+["I highly recommend it for any investors on the move."]]]];
+const icons={"Maps":"🗺️","Taxi":"🚕","Wallet":"👛","Group chat":"💬","Notes":"📝","Calendar poll":"📅","Stock tracker":"📈","Calculator":"🧮"};
+const main=document.querySelector('main'), first=[];
+let completed=false,reading,student='';
+function screen(step,title,body){
+ main.className='';
+ main.innerHTML='<header>'+step+'<div class="track">'+[1,2,3,4].map(n=>'<i class="'+(n<=(step.startsWith('ROUND')?Number(step[6]):4)?'on':'')+'"></i>').join('')+'</div></header><section><h1>'+title+'</h1>'+body+'<div id="feedback" aria-live="polite"></div></section>';
+ window.scrollTo(0,0);
+}
+function options(names,choose){
+ const list=document.createElement('div');
+ document.querySelector('section').insertBefore(list,document.querySelector('#feedback'));
+ names.forEach((name,i)=>{
+ const b=document.createElement('button');b.className='option';
+ b.innerHTML='<span class="icon" aria-hidden="true">'+icons[name]+'</span>'+name;
+ b.onclick=()=>choose(i,b);list.append(b);
+ });
+}
+function action(label,fn,cls='next'){
+ const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;
+}
+function feedback(msg,pass){
+ const box=document.querySelector('#feedback');
+ box.innerHTML='<p class="'+(pass?'ok':'tip')+'">'+(pass?'✓ ':'💡 Hint: ')+msg+'</p>';
+ return box;
+}
+function round(n){
+ const [q,names,key,win,hint,why]=rounds[n];
+ screen('ROUND '+(n+1)+' OF 3','There’s an App for That!','<p class="prompt">'+q+'</p><small>Only your first try counts. You can try again.</small>');
+ options(names,(i,b)=>{
+ first[n]??={choice:names[i],point:+(i===key),why};
+ if(i!==key)return feedback(hint,false);
+ document.querySelectorAll('.option').forEach(el=>el.disabled=true);
+ b.classList.add('ok');
+ feedback(win,true).append(action('Next',()=>n<2?round(n+1):menu()));
+ });
+}
+function menu(){
+ screen(completed?'EXTRA READING':'YOUR CHOICE',completed?'Read another review':'Which app would you download?',completed?'Your results will stay the same.':'Choose one. This choice has no points.');
+ options(reviews.map(r=>r[0]),review);
+ if(completed)main.append(action('See my results',results,'more'));
+}
+function review(index){
+ const [app,title,hint,lines]=reviews[index];
+ screen(completed?'EXTRA READING':'READING · 1 POINT',title+' — '+app,'<p class="prompt">What else can this app do? Tap one sentence that shows another feature.</p><p class="story"></p>');
+ const story=document.querySelector('.story');
+ lines.forEach(([sentence,why],i)=>{
+ const s=document.createElement('span');s.className='sentence';s.tabIndex=0;s.setAttribute('role','button');s.textContent=sentence;
+ s.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();s.click()}};
+ s.onclick=()=>{
+ if(!completed)first[3]??={point:+!!why,choice:sentence};
+ if(!why){feedback(hint,false);story.before(document.querySelector('#feedback'));return}
+ if(!completed){reading={title,why};completed=true}
+ story.replaceChildren();
+ lines.forEach(([text],k)=>{const el=document.createElement(k===i?'mark':'span');el.textContent=text;story.append(el,' ')});
+ const box=feedback('Would you still download it? Tell a partner why or why not.',true);
+ story.after(box);
+ box.append(action('See my results',results),action('Read another review',menu,'more'));
+ document.querySelector('#back')?.remove();
+ box.scrollIntoView({block:'nearest'});
+ };
+ story.append(s,' ');
+ });
+ if(completed){const back=action('See my results',results,'more');back.id='back';main.append(back)}
+}
+function results(){
+ main.className='results';
+ main.innerHTML='<section><div class="line"><h1>My App Challenge Results</h1><strong>'+first.reduce((sum,r)=>sum+r.point,0)+' / 4</strong></div><label>Name / Student ID<input autocomplete="off" spellcheck="false"></label>'+
+ first.map(({point,choice,why},i)=>{
+ const missed=point?'':i<3?'You chose '+choice+'. ':'You chose “'+choice.split(' ').slice(0,5).join(' ')+'…” ';
+ return '<div class="row"><div class="line"><b>'+(i<3?'Round '+(i+1):'Reading')+'</b><span class="'+(point?'':'zero')+'">'+point+'/1</span></div>'+missed+(i<3?why:reading.title+': '+reading.why)+'</div>';
+ }).join('')+'</section><footer>Take a screenshot of your results and submit it to your teacher.</footer>';
+ const input=document.querySelector('input');input.value=student;input.oninput=()=>student=input.value;
+ main.append(action('Read another review',menu,'more'));window.scrollTo(0,0);
+}
+round(0);
+</script>
+</html>
